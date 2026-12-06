@@ -209,3 +209,5 @@ button:disabled { cursor: default; }
 .say.on { background: var(--oro); animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.12); } }
 .big-q .say { width: 40px; height: 40px; }
+.full { font-family: var(--serif); font-size: 1.3rem; line-height: 1.45; margin: 2px 0 8px; }
+.full mark { background: #dff3e7; color: var(--verde-d); font-weight: 700; padding: 1px 5px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

@@ -84,13 +84,30 @@ const speechText = (s) => String(s || "")
   .replace(/_{2,}/g, "…").replace(/[«»"“”]/g, "").replace(/^\s*(Completa|Volgi al passivo|Discorso indiretto)[^:]*:\s*/i, "")
   .replace(/\s+/g, " ").trim();
 
-// Resposta: nas lacunas, lê a frase já completa ("La mia casa ha tre stanze.")
-function answerSpeech(c) {
+// Frase completa e correta: pergunta + resposta certa (a resposta fica destacada)
+function fullParts(c) {
   const ans = c.options[c.answer];
-  const m = c.q.match(/«([^»]*_{2,}[^»]*)»/) || (c.q.includes("___") ? [null, c.q] : null);
-  if (!m) return ans;
-  const base = m[1].includes("→") ? m[1].split("→").pop() : m[1];
-  return base.replace(/_{2,}/, ans.replace(/[«»]/g, "")).replace(/' /g, "'").replace(/\s+([,.!?])/g, "$1").trim();
+  let q = c.q.replace(/^\s*Completa\s*:\s*/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (/^«[^«»]*»$/.test(q)) q = q.slice(1, -1); // frase inteira entre aspas: tira as aspas
+  let pre, post;
+  if (/_{2,}/.test(q)) {
+    [pre, post] = q.split(/_{2,}/);
+    if (/'$/.test(ans)) post = post.replace(/^\s+/, "");
+    post = post.replace(/^\s+([,.!?;:])/, "$1");
+  } else if (/(…|\.\.\.)\s*$/.test(q)) {
+    pre = q.replace(/\s*(…|\.\.\.)\s*$/, "") + " ";
+    post = /[.!?»]$/.test(ans) ? "" : ".";
+  } else {
+    pre = q + " — ";
+    post = /[.!?»]$/.test(ans) ? "" : ".";
+  }
+  return { pre, ans, post };
+}
+function fullSentence(c) {
+  const { pre, ans, post } = fullParts(c);
+  const text = pre + ans + post;
+  const speech = text.includes("→") ? text.split("→").pop() : text;
+  return `<p class="full">${esc(pre)}<mark>${esc(ans)}</mark>${esc(post)}${sayBtn(speech)}</p>`;
 }
 
 let speakingBtn = null;
@@ -174,8 +191,8 @@ function practiceFront(c) {
 function practiceBack(c) {
   if (c.type === "scelta") {
     const ok = ui.chosen === c.answer;
-    return `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><div class="verdict ${ok ? "ok" : "ko"}">${ok ? `✓ ${t("correct")} +${POINTS[c.level]}` : `✗ ${t("wrong")}`}</div>
-      <p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}${sayBtn(answerSpeech(c))}</p>
+    return `<div class="verdict ${ok ? "ok" : "ko"}">${ok ? `✓ ${t("correct")} +${POINTS[c.level]}` : `✗ ${t("wrong")}`}</div>
+      <p class="label">${t("answerWas")}</p>${fullSentence(c)}
       ${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}
       <button class="btn primary" data-action="practice-next">${t("next")}</button>`;
   }
@@ -490,7 +507,7 @@ function roomCard(st) {
       const head = r.everyone
         ? (myGain ? `<div class="verdict ok">✓ ${t("correct")} +${myGain}</div>` : r.answers[meId] ? `<div class="verdict ko">✗ ${t("wrong")}</div>` : `<div class="verdict ko">⏰ ${t("timeUp")}</div>`)
         : `${mySpeak ? "" : `<p class="who">${esc(speaker.name)}</p>`}${r.gained[r.speakerId] ? `<div class="verdict ok">✓ ${t("correct")}</div>` : `<div class="verdict ko">✗ ${t("wrong")}</div>`}`;
-      back = `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p>${head}<p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}${sayBtn(answerSpeech(c))}</p>${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
+      back = `${head}<p class="label">${t("answerWas")}</p>${fullSentence(c)}${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
     } else {
       back = `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><div class="verdict ${r.approved ? "ok" : "ko"}">${r.approved ? `👍 ${t("approved")}` : `👎 ${t("rejected")}`}</div>
         ${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>` : ""}`;
