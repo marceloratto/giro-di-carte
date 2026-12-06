@@ -35,6 +35,7 @@ const ui = {
   prop: { level: "A1", topic: "famiglia", type: "scelta", answer: 0, sent: false },
   // administrador
   admin: { session: null, tab: "pending", list: [], loading: false },
+  peekKey: null, // carta virada de volta para rever a pergunta
 };
 
 // Sessão em grupo
@@ -130,7 +131,7 @@ function practiceFront(c) {
 function practiceBack(c) {
   if (c.type === "scelta") {
     const ok = ui.chosen === c.answer;
-    return `<div class="verdict ${ok ? "ok" : "ko"}">${ok ? `✓ ${t("correct")} +${POINTS[c.level]}` : `✗ ${t("wrong")}`}</div>
+    return `<p class="q-small">${esc(c.q)}</p><div class="verdict ${ok ? "ok" : "ko"}">${ok ? `✓ ${t("correct")} +${POINTS[c.level]}` : `✗ ${t("wrong")}`}</div>
       <p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}</p>
       ${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}
       <button class="btn primary" data-action="practice-next">${t("next")}</button>`;
@@ -153,7 +154,7 @@ function playView() {
       <div class="scorebar"><button class="link" data-go="setup">← ${t("back")}</button><span>${ui.deck.length - ui.pos - 1} ${t("cardsLeft")}</span><span class="score">⭐ ${ui.score}</span></div>
       <div class="stage"><div class="card" data-flip="${ui.phase === "back" ? "p" + ui.pos : ""}">
         <div class="face front">${practiceFront(c)}</div><div class="face back">${practiceBack(c)}</div>
-      </div></div>
+      </div>${ui.phase === "back" ? flipToggleBtn() : ""}</div>
     </main>`;
 }
 
@@ -446,7 +447,7 @@ function roomCard(st) {
       const head = r.everyone
         ? (myGain ? `<div class="verdict ok">✓ ${t("correct")} +${myGain}</div>` : r.answers[meId] ? `<div class="verdict ko">✗ ${t("wrong")}</div>` : `<div class="verdict ko">⏰ ${t("timeUp")}</div>`)
         : `${mySpeak ? "" : `<p class="who">${esc(speaker.name)}</p>`}${r.gained[r.speakerId] ? `<div class="verdict ok">✓ ${t("correct")}</div>` : `<div class="verdict ko">✗ ${t("wrong")}</div>`}`;
-      back = `${head}<p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}</p>${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
+      back = `<p class="q-small">${esc(c.q)}</p>${head}<p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}</p>${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
     } else {
       back = `<p class="q-small">${esc(c.q)}</p><div class="verdict ${r.approved ? "ok" : "ko"}">${r.approved ? `👍 ${t("approved")}` : `👎 ${t("rejected")}`}</div>
         ${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}</p>` : ""}`;
@@ -460,7 +461,7 @@ function roomCard(st) {
     <p class="banner">${banner}</p>
     <div class="stage"><div class="card" data-flip="${reveal ? key : ""}">
       <div class="face front">${front}</div><div class="face back">${back}</div>
-    </div></div>`;
+    </div>${reveal ? flipToggleBtn() : ""}</div>`;
 }
 
 function gameView(st) {
@@ -596,11 +597,36 @@ function render() {
   if (keepScroll) window.scrollTo(0, y);
   const card = app.querySelector(".card[data-flip]");
   if (card && card.dataset.flip) {
-    if (sess.flipKey === card.dataset.flip) card.classList.add("flipped", "instant");
-    else { sess.flipKey = card.dataset.flip; requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("flipped"))); }
+    const k = card.dataset.flip;
+    if (sess.flipKey === k) { card.classList.add("instant"); if (ui.peekKey !== k) card.classList.add("flipped"); }
+    else { sess.flipKey = k; ui.peekKey = null; requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("flipped"))); }
   }
   tickTimer();
 }
+
+// Desvirar a carta para rever a pergunta (botão ou deslizar o dedo)
+function flipToggleBtn() {
+  return `<button class="flip-toggle" data-action="toggle-flip" aria-label="${t("turnCard")}">⟲ <span>${t("turnCard")}</span></button>`;
+}
+function toggleFlip() {
+  const card = app.querySelector(".card[data-flip]");
+  const k = card && card.dataset.flip;
+  if (!k) return;
+  ui.peekKey = ui.peekKey === k ? null : k;
+  card.classList.remove("instant");
+  card.classList.toggle("flipped", ui.peekKey !== k);
+}
+let touch = null;
+app.addEventListener("touchstart", (e) => {
+  if (!e.target.closest(".card")) return;
+  const p = e.touches[0]; touch = { x: p.clientX, y: p.clientY };
+}, { passive: true });
+app.addEventListener("touchend", (e) => {
+  if (!touch) return;
+  const p = e.changedTouches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y;
+  touch = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) toggleFlip();
+}, { passive: true });
 
 function tickTimer() {
   const bar = app.querySelector(".timer-bar");
@@ -674,7 +700,8 @@ app.addEventListener("click", async (e) => {
     setTimeout(() => { ui.phase = "back"; render(); }, 900);
     return;
   }
-  if (d.action === "practice-flip") { ui.phase = "back"; return render(); }
+  if (d.action === "practice-flip") { ui.phase = "back"; ui.peekKey = null; return render(); }
+  if (d.action === "toggle-flip") return toggleFlip();
   if (d.pvote !== undefined) { if (d.pvote === "1") ui.score += POINTS[ui.deck[ui.pos].level]; ui.pos++; practicePrepare(); return render(); }
   if (d.action === "practice-next") { ui.pos++; practicePrepare(); return render(); }
 

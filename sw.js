@@ -1,4 +1,4 @@
-const CACHE = "gdc-v3";
+const CACHE = "gdc-v4";
 const ASSETS = [
   "./", "./index.html", "./css/styles.css",
   "./js/app.js", "./js/cards.js", "./js/i18n.js", "./js/config.js", "./js/net.js", "./js/game.js",
