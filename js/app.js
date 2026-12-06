@@ -36,6 +36,7 @@ const ui = {
   // administrador
   admin: { session: null, tab: "pending", list: [], loading: false },
   peekKey: null, // carta virada de volta para rever a pergunta
+  slow: (() => { try { return !!localStorage.getItem("gdc-slow"); } catch (_) { return false; } })(),
 };
 
 // Sessão em grupo
@@ -51,6 +52,7 @@ function header() {
         <button class="flag ${l === "it" ? "on" : ""}" data-lang="it" aria-label="Italiano">🇮🇹</button>
         <button class="flag ${l === "pt" ? "on" : ""}" data-lang="pt" aria-label="Português">🇧🇷</button>
       </div>
+      ${canSpeak ? `<button class="slowbtn ${ui.slow ? "on" : ""}" data-action="slow" aria-label="${t("slowVoice")}" title="${t("slowVoice")}">🐢</button>` : ""}
     </header>`;
 }
 const chip = (group, value, label, on) => `<button class="chip ${on ? "on" : ""}" data-chip="${group}" data-value="${value}">${label}</button>`;
@@ -65,6 +67,47 @@ const topicChips = (group, cur, withRandom = true) =>
 const typeChips = (group, cur) =>
   chip(group, "all", t("allTypes"), cur === "all") + chip(group, "scelta", `🔘 ${t("typeScelta")}`, cur === "scelta") + chip(group, "aperta", `💬 ${t("typeAperta")}`, cur === "aperta");
 const errorBox = () => (ui.error ? `<p class="err">${esc(ui.error)}</p>` : "");
+
+// ───────── Ouvir em italiano (voz do próprio aparelho) ─────────
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let itVoice = null;
+function pickVoice() {
+  if (!canSpeak) return;
+  const vs = speechSynthesis.getVoices().filter((v) => /^it[-_]/i.test(v.lang) || v.lang === "it");
+  const pref = ["Alice", "Federica", "Google italiano", "Elsa", "Isabella", "Diego", "Luca"];
+  itVoice = vs.find((v) => pref.some((p) => v.name.includes(p))) || vs[0] || null;
+}
+if (canSpeak) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
+
+// Texto falado: sem lacunas "___", sem aspas/colchetes, sem "Completa:"
+const speechText = (s) => String(s || "")
+  .replace(/_{2,}/g, "…").replace(/[«»"“”]/g, "").replace(/^\s*(Completa|Volgi al passivo|Discorso indiretto)[^:]*:\s*/i, "")
+  .replace(/\s+/g, " ").trim();
+
+// Resposta: nas lacunas, lê a frase já completa ("La mia casa ha tre stanze.")
+function answerSpeech(c) {
+  const ans = c.options[c.answer];
+  const m = c.q.match(/«([^»]*_{2,}[^»]*)»/) || (c.q.includes("___") ? [null, c.q] : null);
+  if (!m) return ans;
+  const base = m[1].includes("→") ? m[1].split("→").pop() : m[1];
+  return base.replace(/_{2,}/, ans.replace(/[«»]/g, "")).replace(/' /g, "'").replace(/\s+([,.!?])/g, "$1").trim();
+}
+
+let speakingBtn = null;
+function speak(text, btn) {
+  if (!canSpeak) return;
+  if (speechSynthesis.speaking && speakingBtn === btn) { speechSynthesis.cancel(); btn?.classList.remove("on"); speakingBtn = null; return; }
+  speechSynthesis.cancel();
+  speakingBtn?.classList.remove("on");
+  const u = new SpeechSynthesisUtterance(speechText(text));
+  u.lang = "it-IT";
+  if (itVoice) u.voice = itVoice;
+  u.rate = ui.slow ? 0.7 : 0.92;
+  u.onend = u.onerror = () => { btn?.classList.remove("on"); if (speakingBtn === btn) speakingBtn = null; };
+  speakingBtn = btn; btn?.classList.add("on");
+  speechSynthesis.speak(u);
+}
+const sayBtn = (text) => (canSpeak && text ? ` <button class="say" data-say="${esc(text)}" aria-label="Ascolta">🔊</button>` : "");
 
 // ───────── Início ─────────
 function homeView() {
@@ -122,21 +165,21 @@ function practiceFront(c) {
       if (ui.phase !== "front") cls += i === c.answer ? " right" : i === ui.chosen ? " wrong" : " dim";
       return `<button class="${cls}" data-popt="${i}" ${ui.phase !== "front" ? "disabled" : ""}>${esc(c.options[i])}</button>`;
     }).join("");
-    return `${cardMeta(c)}<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}</p><div class="opts">${opts}</div>`;
+    return `${cardMeta(c)}<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}${sayBtn(c.q)}</p><div class="opts">${opts}</div>`;
   }
-  return `${cardMeta(c)}<p class="kind">💬 ${t("aperta")}</p><p class="q big-q">${esc(c.q)}</p><p class="hint">${t("answerAloud")}</p>
+  return `${cardMeta(c)}<p class="kind">💬 ${t("aperta")}</p><p class="q big-q">${esc(c.q)}${sayBtn(c.q)}</p><p class="hint">${t("answerAloud")}</p>
     <button class="btn primary flipbtn" data-action="practice-flip">${t("flip")}</button>`;
 }
 
 function practiceBack(c) {
   if (c.type === "scelta") {
     const ok = ui.chosen === c.answer;
-    return `<p class="q-small">${esc(c.q)}</p><div class="verdict ${ok ? "ok" : "ko"}">${ok ? `✓ ${t("correct")} +${POINTS[c.level]}` : `✗ ${t("wrong")}`}</div>
-      <p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}</p>
+    return `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><div class="verdict ${ok ? "ok" : "ko"}">${ok ? `✓ ${t("correct")} +${POINTS[c.level]}` : `✗ ${t("wrong")}`}</div>
+      <p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}${sayBtn(answerSpeech(c))}</p>
       ${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}
       <button class="btn primary" data-action="practice-next">${t("next")}</button>`;
   }
-  return `<p class="q-small">${esc(c.q)}</p><p class="label">${t("spunti")}</p><p class="spunti">${esc(c.spunti || "—")}</p>
+  return `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><p class="label">${t("spunti")}</p><p class="spunti">${esc(c.spunti || "—")}${c.spunti ? sayBtn(c.spunti) : ""}</p>
     <p class="label mid">${t("selfVote")}</p>
     <div class="votes"><button class="btn vote up" data-pvote="1">👍 ${t("good")}</button><button class="btn vote down" data-pvote="0">👎 ${t("bad")}</button></div>`;
 }
@@ -410,13 +453,13 @@ function roomCard(st) {
       else if (mine && mine.opt === i) cls += " picked";
       return `<button class="${cls}" data-opt="${i}" ${canAnswer ? "" : "disabled"}>${esc(c.options[i])}</button>`;
     }).join("");
-    front += `<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}</p>`;
+    front += `<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}${sayBtn(c.q)}</p>`;
     if (r.everyone && r.phase === "question") front += `<div class="timer"><div class="timer-bar" data-deadline="${r.deadline}"></div></div>`;
     front += `<div class="opts">${opts}</div>`;
     if (r.everyone && mine && r.phase === "question") front += `<p class="hint ok-hint">✓ ${t("answered")} ${t("waiting")}</p>`;
   } else {
     banner = mySpeak ? `🎤 ${t("yourTurn")}` : `👂 ${t("listen")} <strong>${esc(speaker.name)}</strong>`;
-    front += `<p class="kind">💬 ${t("aperta")}</p><p class="q big-q">${esc(c.q)}</p>`;
+    front += `<p class="kind">💬 ${t("aperta")}</p><p class="q big-q">${esc(c.q)}${sayBtn(c.q)}</p>`;
     const othersVote = st.players.length > 1;
     const iVote = othersVote ? !mySpeak : true;
     if (r.phase === "question") {
@@ -424,7 +467,7 @@ function roomCard(st) {
         : `<p class="hint">${t("listen")} ${esc(speaker.name)}…</p>${sess.isHost ? `<button class="btn ghost-dark" data-act="spoken">${t("doneSpeaking")}</button>` : ""}`;
     } else if (r.phase === "vote") {
       if (iVote && r.votes[meId] === undefined) {
-        front += `${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}</p>` : ""}
+        front += `${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>` : ""}
           <p class="label mid">${t("voteNow")}</p>
           <div class="votes"><button class="btn vote up" data-vote="1">👍 ${t("good")}</button><button class="btn vote down" data-vote="0">👎 ${t("bad")}</button></div>`;
       } else {
@@ -447,10 +490,10 @@ function roomCard(st) {
       const head = r.everyone
         ? (myGain ? `<div class="verdict ok">✓ ${t("correct")} +${myGain}</div>` : r.answers[meId] ? `<div class="verdict ko">✗ ${t("wrong")}</div>` : `<div class="verdict ko">⏰ ${t("timeUp")}</div>`)
         : `${mySpeak ? "" : `<p class="who">${esc(speaker.name)}</p>`}${r.gained[r.speakerId] ? `<div class="verdict ok">✓ ${t("correct")}</div>` : `<div class="verdict ko">✗ ${t("wrong")}</div>`}`;
-      back = `<p class="q-small">${esc(c.q)}</p>${head}<p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}</p>${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
+      back = `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p>${head}<p class="label">${t("answerWas")}</p><p class="answer">${esc(c.options[c.answer])}${sayBtn(answerSpeech(c))}</p>${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
     } else {
-      back = `<p class="q-small">${esc(c.q)}</p><div class="verdict ${r.approved ? "ok" : "ko"}">${r.approved ? `👍 ${t("approved")}` : `👎 ${t("rejected")}`}</div>
-        ${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}</p>` : ""}`;
+      back = `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><div class="verdict ${r.approved ? "ok" : "ko"}">${r.approved ? `👍 ${t("approved")}` : `👎 ${t("rejected")}`}</div>
+        ${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>` : ""}`;
     }
     back += gainedLines ? `<ul class="gains">${gainedLines}</ul>` : c.type === "scelta" && r.everyone ? `<p class="hint">${t("nobody")}</p>` : "";
     back += sess.isHost || mySpeak ? `<button class="btn primary" data-act="next">${st.roundNo >= st.totalRounds ? `🏁 ${t("final")}` : t("nextCard")}</button>` : `<p class="hint">⏳ ${t("waitNext")}</p>`;
@@ -663,6 +706,8 @@ app.addEventListener("click", async (e) => {
   const d = el.dataset;
 
   if (d.lang) { setLang(d.lang); return keepInputs(render); }
+  if (d.say !== undefined) { e.stopPropagation(); return speak(d.say, el); }
+  if (d.action === "slow") { ui.slow = !ui.slow; try { localStorage.setItem("gdc-slow", ui.slow ? "1" : ""); } catch (_) {} return render(); }
   if (d.go) {
     if (ui.screen === "room") leaveRoom();
     if (ui.screen === "admin") history.replaceState(null, "", location.pathname + location.search);
