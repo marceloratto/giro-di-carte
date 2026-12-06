@@ -9,6 +9,8 @@ const app = document.getElementById("app");
 // ───────── Utilidades ─────────
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const TOPIC_KEYS = Object.keys(TOPICS);
+const topicsSetting = (set) => (set.size === TOPIC_KEYS.length ? "all" : TOPIC_KEYS.filter((k) => set.has(k)));
 const topicInfo = (k) => TOPICS[k] || { it: k, pt: k, icon: "🃏" };
 const topicLabel = (k) => topicInfo(k)[getLang()] || topicInfo(k).it;
 const pts = (n) => `${n} ${n === 1 ? t("point") : t("points")}`;
@@ -21,11 +23,11 @@ if (multiplayerReady()) net.fetchApprovedCards().then((db) => { if (db.length) {
 // ───────── Estado da interface ─────────
 const ui = {
   screen: "home",
-  filters: { levels: new Set(LEVELS), topic: "random", type: "all" },
+  filters: { levels: new Set(LEVELS), topics: new Set(TOPIC_KEYS), type: "all" },
   // treino individual
   deck: [], pos: 0, score: 0, phase: "front", chosen: null, order: [],
   // criar partida
-  create: { mode: "turni", levels: new Set(["A1", "A2"]), topic: "random", ctype: "all", perPlayer: 5 },
+  create: { mode: "turni", levels: new Set(["A1", "A2"]), topics: new Set(TOPIC_KEYS), ctype: "all", perPlayer: 5 },
   joinCode: (new URLSearchParams(location.search).get("r") || "").toUpperCase().slice(0, 4),
   error: "",
   busy: false,
@@ -52,6 +54,10 @@ function header() {
 }
 const chip = (group, value, label, on) => `<button class="chip ${on ? "on" : ""}" data-chip="${group}" data-value="${value}">${label}</button>`;
 const levelChips = (group, set) => LEVELS.map((l) => chip(group, l, `${l} <small>· ${pts(POINTS[l])}</small>`, set.has(l))).join("");
+// Vários assuntos: "Tutti" liga todos; cada assunto liga/desliga (sempre fica ao menos um)
+const topicMulti = (group, set) =>
+  chip(group, "__all", `🎲 ${t("allTopics")}`, set.size === TOPIC_KEYS.length) +
+  TOPIC_KEYS.map((k) => chip(group, k, `${TOPICS[k].icon} ${topicLabel(k)}`, set.size < TOPIC_KEYS.length && set.has(k))).join("");
 const topicChips = (group, cur, withRandom = true) =>
   (withRandom ? chip(group, "random", `🎲 ${t("random")}`, cur === "random") : "") +
   Object.keys(TOPICS).map((k) => chip(group, k, `${TOPICS[k].icon} ${topicLabel(k)}`, cur === k)).join("");
@@ -87,7 +93,7 @@ function soonView() {
 // ───────── Treino individual ─────────
 function practicePool() {
   const f = ui.filters;
-  return pool.filter((c) => f.levels.has(c.level) && (f.topic === "random" || c.topic === f.topic) && (f.type === "all" || c.type === f.type));
+  return pool.filter((c) => f.levels.has(c.level) && (f.topics.size === TOPIC_KEYS.length || f.topics.has(c.topic)) && (f.type === "all" || c.type === f.type));
 }
 
 function setupView() {
@@ -96,7 +102,7 @@ function setupView() {
     ${header()}
     <main class="form">
       <section><h2>${t("levels")}</h2><div class="chips">${levelChips("level", f.levels)}</div></section>
-      <section><h2>${t("topic")}</h2><div class="chips">${topicChips("topic", f.topic)}</div></section>
+      <section><h2>${t("topic")} <small class="h2hint">· ${t("topicsHint")}</small></h2><div class="chips">${topicMulti("topic", f.topics)}</div></section>
       <section><h2>${t("cardType")}</h2><div class="chips">${typeChips("type", f.type)}</div></section>
       <div class="form-foot">
         <p class="count">${n} ${t("deck")}</p>
@@ -165,7 +171,7 @@ function nameField() {
 
 function createView() {
   const c = ui.create;
-  const n = filterPool(pool, { levels: [...c.levels], topic: c.topic, ctype: c.ctype }).length;
+  const n = filterPool(pool, { levels: [...c.levels], topics: topicsSetting(c.topics), ctype: c.ctype }).length;
   return `
     ${header()}
     <main class="form">
@@ -177,7 +183,7 @@ function createView() {
         </div>
       </section>
       <section><h2>${t("levels")}</h2><div class="chips">${levelChips("clevel", c.levels)}</div></section>
-      <section><h2>${t("topic")}</h2><div class="chips">${topicChips("ctopic", c.topic)}</div></section>
+      <section><h2>${t("topic")} <small class="h2hint">· ${t("topicsHint")}</small></h2><div class="chips">${topicMulti("ctopic", c.topics)}</div></section>
       <section><h2>${t("cardType")}</h2><div class="chips">${typeChips("ctype", c.ctype)}</div></section>
       <section><h2>${c.mode === "turni" ? t("perPlayer") : t("perRound")}</h2>
         <div class="chips">${(c.mode === "turni" ? [3, 5, 8, 10] : [5, 10, 15, 20]).map((v) => chip("cper", v, String(v), c.perPlayer === v)).join("")}</div></section>
@@ -289,7 +295,7 @@ async function doCreate() {
   net.me.name = name;
   ui.error = ""; ui.busy = true; render();
   const c = ui.create;
-  const settings = { mode: c.mode, levels: LEVELS.filter((l) => c.levels.has(l)), topic: c.topic, ctype: c.ctype, perPlayer: c.perPlayer };
+  const settings = { mode: c.mode, levels: LEVELS.filter((l) => c.levels.has(l)), topics: topicsSetting(c.topics), ctype: c.ctype, perPlayer: c.perPlayer };
   for (let tries = 0; tries < 5; tries++) {
     const code = net.newCode();
     const st = createState(code, settings, { id: net.me.id, name });
@@ -358,7 +364,8 @@ function playerList(st, showScore) {
 
 function settingsSummary(s) {
   const mode = s.mode === "turni" ? `🔁 ${t("modeTurni")}` : `⚡ ${t("modeInsieme")}`;
-  const topic = s.topic === "random" ? `🎲 ${t("random")}` : `${topicInfo(s.topic).icon} ${topicLabel(s.topic)}`;
+  const tl = s.topics || (s.topic && s.topic !== "random" ? [s.topic] : "all");
+  const topic = tl === "all" ? `🎲 ${t("allTopics")}` : tl.map((k) => `${topicInfo(k).icon} ${topicLabel(k)}`).join(", ");
   const type = s.ctype === "all" ? t("allTypes") : s.ctype === "scelta" ? t("typeScelta") : t("typeAperta");
   return `<p class="summary">${mode} · ${s.levels.join(" ")} · ${topic} · ${type} · ${s.perPlayer} ${s.mode === "turni" ? "/👤" : "🃏"}</p>`;
 }
@@ -605,6 +612,15 @@ function tickTimer() {
 }
 setInterval(tickTimer, 200);
 
+// Toque num assunto: se todos estavam ligados, fica só ele; senão liga/desliga
+function multiTopic(set, v) {
+  const all = set.size === TOPIC_KEYS.length;
+  if (v === "__all") { TOPIC_KEYS.forEach((k) => set.add(k)); return; }
+  if (all) { set.clear(); set.add(v); return; }
+  if (set.has(v)) { if (set.size > 1) set.delete(v); else TOPIC_KEYS.forEach((k) => set.add(k)); }
+  else set.add(v);
+}
+
 // ───────── Eventos ─────────
 app.addEventListener("input", (e) => {
   if (e.target.id === "pcode") e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
@@ -632,11 +648,11 @@ app.addEventListener("click", async (e) => {
     const toggle = (set) => { if (set.has(v)) { if (set.size > 1) set.delete(v); } else set.add(v); };
     switch (d.chip) {
       case "level": toggle(ui.filters.levels); break;
-      case "topic": ui.filters.topic = v; break;
+      case "topic": multiTopic(ui.filters.topics, v); break;
       case "type": ui.filters.type = v; break;
       case "cmode": ui.create.mode = v; ui.create.perPlayer = v === "turni" ? 5 : 10; break;
       case "clevel": toggle(ui.create.levels); break;
-      case "ctopic": ui.create.topic = v; break;
+      case "ctopic": multiTopic(ui.create.topics, v); break;
       case "ctype": ui.create.ctype = v; break;
       case "cper": ui.create.perPlayer = Number(v); break;
       case "plevel": ui.prop.level = v; break;

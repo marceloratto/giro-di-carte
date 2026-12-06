@@ -191,3 +191,4 @@ button:disabled { cursor: default; }
 .aopts li.right { color: var(--verde-d); font-weight: 700; }
 .who { text-align: center; margin: 0; font-weight: 700; color: var(--grigio); }
 .form h2.room-title { font-family: var(--serif); font-size: 1.6rem; text-transform: none; letter-spacing: 0; color: var(--panna); margin: 6px 0 0; }
+.h2hint { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .8; }

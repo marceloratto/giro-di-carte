@@ -14,7 +14,7 @@ export function createState(code, settings, host) {
   return {
     code,
     hostId: host.id,
-    settings, // { mode: "turni"|"insieme", levels: [], topic, ctype, perPlayer }
+    settings, // { mode: "turni"|"insieme", levels: [], topics: "all" | [...], ctype, perPlayer }
     status: "lobby",
     players: [{ id: host.id, name: host.name, score: 0 }],
     deck: [],
@@ -26,9 +26,10 @@ export function createState(code, settings, host) {
 }
 
 export function filterPool(pool, s) {
+  const topics = s.topics || (s.topic && s.topic !== "random" ? [s.topic] : "all");
   return pool.filter((c) =>
     s.levels.includes(c.level) &&
-    (s.topic === "random" || c.topic === s.topic) &&
+    (topics === "all" || topics.includes(c.topic)) &&
     (s.ctype === "all" || c.type === s.ctype));
 }
 
