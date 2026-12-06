@@ -1,0 +1,157 @@
+// Giro di Carte — mazzo iniziale "Vita quotidiana" (A1–B2)
+// type: "scelta" = domanda con opzioni (answer = indice corretto)
+// type: "aperta" = domanda libera, risposta a voce, voto del gruppo (spunti = esempio/suggerimenti)
+
+export const LEVELS = ["A1", "A2", "B1", "B2"];
+export const POINTS = { A1: 1, A2: 2, B1: 3, B2: 4 };
+
+export const TOPICS = {
+  famiglia: { it: "Famiglia", pt: "Família", icon: "👨‍👩‍👧" },
+  casa: { it: "Casa", pt: "Casa", icon: "🏠" },
+  cibo: { it: "Cibo", pt: "Comida", icon: "🍝" },
+  acquisti: { it: "Acquisti", pt: "Compras", icon: "🛍️" },
+  viaggi: { it: "Viaggi", pt: "Viagens", icon: "🚆" },
+  lavoro: { it: "Lavoro", pt: "Trabalho", icon: "💼" },
+  tempo: { it: "Tempo e tempo libero", pt: "Tempo e lazer", icon: "☀️" },
+};
+
+const S = (id, level, topic, q, options, answer, why) => ({ id, level, topic, type: "scelta", q, options, answer, why });
+const A = (id, level, topic, q, spunti) => ({ id, level, topic, type: "aperta", q, spunti });
+
+export const CARDS = [
+  // ───────────── A1 · scelta ─────────────
+  S("a1s01", "A1", "famiglia", "La madre di mia madre è mia…", ["nonna", "zia", "sorella", "cugina"], 0, "La madre della madre (o del padre) è la nonna."),
+  S("a1s02", "A1", "famiglia", "Il figlio di mio zio è mio…", ["cugino", "nipote", "fratello", "nonno"], 0, "I figli degli zii sono i cugini."),
+  S("a1s03", "A1", "casa", "Dove dormi?", ["Nella camera da letto", "In cucina", "In bagno", "In garage"], 0, "La camera da letto è la stanza dove si dorme."),
+  S("a1s04", "A1", "casa", "Completa: «La mia casa ___ tre stanze.»", ["ha", "è", "sono", "hanno"], 0, "Avere, 3ª persona singolare: la casa ha."),
+  S("a1s05", "A1", "cibo", "Qual è un formaggio italiano?", ["Il parmigiano", "La baguette", "Il chorizo", "Il sushi"], 0, "Il Parmigiano Reggiano è un formaggio tipico dell'Emilia-Romagna."),
+  S("a1s06", "A1", "cibo", "Quale di questi si beve?", ["Il caffè", "Il pane", "La pasta", "Il prosciutto"], 0, "Il caffè è una bevanda; gli altri si mangiano."),
+  S("a1s07", "A1", "acquisti", "«Quanto costa?» Che cosa vuoi sapere?", ["Il prezzo", "L'orario", "Il nome", "La strada"], 0, "«Quanto costa?» chiede il prezzo."),
+  S("a1s08", "A1", "acquisti", "Il pane si compra in…", ["panetteria", "farmacia", "edicola", "libreria"], 0, "In panetteria (o al forno) si compra il pane."),
+  S("a1s09", "A1", "viaggi", "Per prendere il treno vado alla…", ["stazione", "spiaggia", "chiesa", "scuola"], 0, "I treni partono dalla stazione."),
+  S("a1s10", "A1", "viaggi", "Completa: «Io ___ in Italia ad agosto.»", ["vado", "vai", "va", "andiamo"], 0, "Andare, 1ª persona singolare: io vado."),
+  S("a1s11", "A1", "lavoro", "Chi lavora in ospedale e cura i malati?", ["Il medico", "Il cuoco", "Il cameriere", "Il meccanico"], 0, "Il medico cura le persone malate."),
+  S("a1s12", "A1", "lavoro", "Completa: «Mio padre ___ insegnante.»", ["è", "ha", "sono", "siamo"], 0, "Essere, 3ª persona singolare: lui è."),
+  S("a1s13", "A1", "tempo", "«Piove» significa che c'è…", ["la pioggia", "il sole", "la neve", "il vento"], 0, "Piovere → la pioggia."),
+  S("a1s14", "A1", "tempo", "Quale giorno viene dopo lunedì?", ["Martedì", "Domenica", "Giovedì", "Sabato"], 0, "Lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica."),
+  S("a1s15", "A1", "tempo", "Sono le 13:30. Come si dice?", ["È l'una e mezza", "Sono le tre e mezza", "È mezzogiorno", "Sono le undici"], 0, "Per l'una si usa il singolare: «È l'una». 13:30 = l'una e mezza."),
+
+  // ───────────── A1 · aperte ─────────────
+  A("a1a01", "A1", "famiglia", "Presenta la tua famiglia: quante persone siete?", "«Nella mia famiglia siamo in quattro: mio padre, mia madre, mia sorella e io.»"),
+  A("a1a02", "A1", "famiglia", "Come si chiamano i tuoi genitori? Quanti anni hanno?", "«Mio padre si chiama… e ha … anni. Mia madre si chiama…»"),
+  A("a1a03", "A1", "casa", "Descrivi la tua casa: è grande o piccola?", "«Abito in un appartamento piccolo, con due camere, una cucina e un bagno.»"),
+  A("a1a04", "A1", "casa", "Che cosa c'è nella tua cucina?", "«Nella mia cucina c'è un tavolo, ci sono quattro sedie, un frigorifero e un forno.»"),
+  A("a1a05", "A1", "cibo", "Che cosa mangi a colazione?", "«A colazione mangio pane e burro e bevo un caffè con il latte.»"),
+  A("a1a06", "A1", "cibo", "Qual è il tuo piatto preferito?", "«Il mio piatto preferito è la lasagna. Mi piace molto!»"),
+  A("a1a07", "A1", "acquisti", "Sei al bar: ordina un caffè e un cornetto.", "«Buongiorno! Un caffè e un cornetto, per favore. Quanto pago?»"),
+  A("a1a08", "A1", "acquisti", "Chiedi al commesso il prezzo di una maglietta.", "«Scusi, quanto costa questa maglietta?»"),
+  A("a1a09", "A1", "viaggi", "Dove vai in vacanza di solito?", "«Di solito vado al mare con la mia famiglia, a gennaio.»"),
+  A("a1a10", "A1", "viaggi", "Sei per strada: chiedi dov'è la stazione.", "«Scusi, dov'è la stazione? È lontana?»"),
+  A("a1a11", "A1", "lavoro", "Che lavoro fai? Dove lavori?", "«Sono ingegnere. Lavoro in un ufficio in centro.»"),
+  A("a1a12", "A1", "lavoro", "A che ora cominci a lavorare o a studiare?", "«Comincio a lavorare alle otto e finisco alle sei.»"),
+  A("a1a13", "A1", "tempo", "Che tempo fa oggi nella tua città?", "«Oggi fa caldo e c'è il sole.» / «Fa freddo e piove.»"),
+  A("a1a14", "A1", "tempo", "Che cosa fai il fine settimana?", "«Il sabato vado al cinema e la domenica pranzo con la famiglia.»"),
+  A("a1a15", "A1", "tempo", "Qual è la tua stagione preferita? Perché?", "«La mia stagione preferita è l'estate perché fa caldo e vado al mare.»"),
+
+  // ───────────── A2 · scelta ─────────────
+  S("a2s01", "A2", "famiglia", "Il marito di mia sorella è mio…", ["cognato", "suocero", "genero", "nipote"], 0, "Il marito della sorella (o il fratello del coniuge) è il cognato."),
+  S("a2s02", "A2", "famiglia", "Completa: «Ieri ___ a trovare i nonni.»", ["siamo andati", "abbiamo andato", "siamo andato", "abbiamo andati"], 0, "Andare vuole l'ausiliare essere e il participio concorda con il soggetto: noi siamo andati."),
+  S("a2s03", "A2", "casa", "Completa: «Le chiavi sono ___ tavolo.»", ["sul", "nel", "dal", "col"], 0, "Su + il = sul: le chiavi stanno sopra il tavolo."),
+  S("a2s04", "A2", "casa", "Quale elettrodomestico lava i piatti?", ["La lavastoviglie", "La lavatrice", "Il frigorifero", "Il forno"], 0, "La lavastoviglie lava le stoviglie (i piatti); la lavatrice lava i vestiti."),
+  S("a2s05", "A2", "cibo", "Al ristorante, per pagare chiedi…", ["«Il conto, per favore.»", "«Il menù, per favore.»", "«Il coperto, per favore.»", "«Il resto, per favore.»"], 0, "Il conto è la somma da pagare. Il coperto è una voce del conto, non si chiede."),
+  S("a2s06", "A2", "cibo", "Completa: «Vorrei ___ acqua frizzante.»", ["dell'", "della", "del", "degli"], 0, "Partitivo: di + l' = dell' davanti a parola femminile che comincia per vocale."),
+  S("a2s07", "A2", "acquisti", "In un negozio di vestiti il commesso chiede: «Che ___ porta?»", ["taglia", "peso", "altezza", "età"], 0, "Per i vestiti si dice «taglia»; per le scarpe si dice «numero»."),
+  S("a2s08", "A2", "acquisti", "«Posso provarla?» Che cosa vuoi fare?", ["Indossare il vestito nel camerino", "Pagare con la carta", "Chiedere uno sconto", "Cambiare negozio"], 0, "Provare un vestito = indossarlo per vedere se va bene, nel camerino."),
+  S("a2s09", "A2", "viaggi", "Completa: «Il treno ___ alle 8:15 dal binario 3.»", ["parte", "partisce", "partono", "parto"], 0, "Partire, 3ª persona singolare: il treno parte."),
+  S("a2s10", "A2", "viaggi", "Un biglietto di «andata e ritorno» serve per…", ["andare e tornare", "andare soltanto", "viaggiare di notte", "la prima classe"], 0, "Andata = il viaggio per arrivare; ritorno = il viaggio per tornare."),
+  S("a2s11", "A2", "lavoro", "Completa: «Domani ho un ___ di lavoro con il direttore.»", ["colloquio", "stipendio", "contratto", "collega"], 0, "Il colloquio di lavoro è l'incontro per essere assunti."),
+  S("a2s12", "A2", "lavoro", "Lo «stipendio» è…", ["i soldi che ricevi per il lavoro", "il giorno libero", "il capo dell'ufficio", "l'orario di lavoro"], 0, "Lo stipendio è la paga mensile del lavoratore."),
+  S("a2s13", "A2", "tempo", "Completa: «Domani ___ bel tempo.»", ["farà", "ha fatto", "faceva", "fa stato"], 0, "Per il futuro si usa il futuro semplice: farà."),
+  S("a2s14", "A2", "tempo", "Completa: «Da bambino ___ a calcio ogni giorno.»", ["giocavo", "ho giocato", "giocherò", "gioco"], 0, "L'imperfetto si usa per le abitudini del passato."),
+  S("a2s15", "A2", "tempo", "Completa: «Mi ___ i film italiani.»", ["piacciono", "piace", "piaccio", "piacete"], 0, "Il soggetto è «i film» (plurale): mi piacciono."),
+
+  // ───────────── A2 · aperte ─────────────
+  A("a2a01", "A2", "famiglia", "Racconta una festa in famiglia che ricordi.", "Passato prossimo: «L'anno scorso abbiamo festeggiato il compleanno di mia nonna. Siamo andati…»"),
+  A("a2a02", "A2", "famiglia", "Chi è la persona più simpatica della tua famiglia? Perché?", "«La persona più simpatica è mio zio, perché racconta sempre barzellette.»"),
+  A("a2a03", "A2", "casa", "Descrivi la tua stanza preferita della casa.", "«La mia stanza preferita è il soggiorno: c'è un divano grande, la finestra dà sul giardino…»"),
+  A("a2a04", "A2", "casa", "Quali lavori di casa fai? Quali non ti piacciono?", "«Faccio la spesa e cucino, ma non mi piace stirare né pulire il bagno.»"),
+  A("a2a05", "A2", "cibo", "Spiega come si prepara un piatto che sai cucinare.", "«Prima si fa bollire l'acqua, poi si mette il sale, si cuoce la pasta per dieci minuti…»"),
+  A("a2a06", "A2", "cibo", "Telefona al ristorante e prenota un tavolo.", "«Buonasera, vorrei prenotare un tavolo per quattro persone sabato alle otto. A nome Rossi.»"),
+  A("a2a07", "A2", "acquisti", "Le scarpe nuove sono troppo piccole: vuoi cambiarle. Cosa dici?", "«Buongiorno, ho comprato queste scarpe ieri ma sono strette. Posso cambiarle con un numero in più?»"),
+  A("a2a08", "A2", "acquisti", "Preferisci comprare nei negozi o online? Perché?", "«Preferisco i negozi perché posso provare le cose, ma online è più comodo.»"),
+  A("a2a09", "A2", "viaggi", "Racconta il tuo ultimo viaggio: dove sei andato e cosa hai fatto?", "«A luglio sono andato a Roma. Ho visitato il Colosseo e ho mangiato benissimo.»"),
+  A("a2a10", "A2", "viaggi", "Sei alla reception dell'albergo: fai il check-in e chiedi della colazione.", "«Buonasera, ho una prenotazione a nome… A che ora è la colazione?»"),
+  A("a2a11", "A2", "lavoro", "Descrivi una tua giornata di lavoro o di studio.", "«Mi alzo alle sette, arrivo in ufficio alle otto e mezza, a mezzogiorno pranzo con i colleghi…»"),
+  A("a2a12", "A2", "lavoro", "Che lavoro volevi fare da bambino?", "Imperfetto: «Da bambino volevo fare il pilota perché mi piacevano gli aerei.»"),
+  A("a2a13", "A2", "tempo", "Che cosa hai fatto lo scorso fine settimana?", "«Sabato sono uscito con gli amici e domenica mi sono riposato.»"),
+  A("a2a14", "A2", "tempo", "Che sport ti piace fare o guardare?", "«Mi piace guardare il calcio e la domenica vado in bicicletta.»"),
+  A("a2a15", "A2", "tempo", "Che tempo faceva ieri? E come sarà domani?", "«Ieri faceva freddo e pioveva. Domani invece ci sarà il sole.»"),
+
+  // ───────────── B1 · scelta ─────────────
+  S("b1s01", "B1", "famiglia", "Completa: «Se avessi più tempo, ___ più spesso i miei genitori.»", ["visiterei", "visitavo", "visiterò", "visitassi"], 0, "Periodo ipotetico: se + congiuntivo imperfetto → condizionale presente."),
+  S("b1s02", "B1", "famiglia", "«Andare d'accordo» con qualcuno significa…", ["avere un buon rapporto", "litigare spesso", "camminare insieme", "essere parenti"], 0, "Andare d'accordo = capirsi e avere un buon rapporto."),
+  S("b1s03", "B1", "casa", "Completa: «Cerco un appartamento che ___ vicino alla metro.»", ["sia", "è", "era", "sarebbe stato"], 0, "Nella relativa che esprime una caratteristica desiderata (non ancora trovata) si usa il congiuntivo."),
+  S("b1s04", "B1", "casa", "L'«affitto» è…", ["la somma mensile per abitare una casa non tua", "la riunione del condominio", "la bolletta della luce", "il prestito della banca per comprare casa"], 0, "Affitto = canone mensile al proprietario. Il prestito per comprare casa è il mutuo."),
+  S("b1s05", "B1", "cibo", "Completa: «La pasta? ___ mangio tutti i giorni.»", ["La", "Le", "Lo", "Ne"], 0, "Pronome diretto femminile singolare: la pasta → la."),
+  S("b1s06", "B1", "cibo", "«Quanti pomodori compri?» — «___ compro tre.»", ["Ne", "Li", "Le", "Ci"], 0, "Con le quantità si usa «ne»: ne compro tre."),
+  S("b1s07", "B1", "acquisti", "«Fare un affare» significa…", ["comprare qualcosa a un ottimo prezzo", "aprire un negozio", "spendere troppo", "pagare a rate"], 0, "Fare un affare = ottenere qualcosa a condizioni molto vantaggiose."),
+  S("b1s08", "B1", "acquisti", "La giacca costa troppo e decidi di non comprarla: «Mi dispiace, ___ prendo.»", ["non la", "la", "ne", "non lo"], 0, "La giacca (femminile) → la; negazione prima del pronome: non la prendo."),
+  S("b1s09", "B1", "viaggi", "Completa: «Quando arrivi a Roma, ___!» (parli con un amico)", ["chiamami", "mi chiamare", "chiamarmi", "chiamandomi"], 0, "All'imperativo con «tu» il pronome si attacca al verbo: chiamami."),
+  S("b1s10", "B1", "viaggi", "Il volo è stato «cancellato». Che cosa significa?", ["Non partirà", "Partirà in ritardo", "È pieno", "È stato anticipato"], 0, "Cancellato = annullato, il volo non ci sarà."),
+  S("b1s11", "B1", "lavoro", "Completa: «Credo che il capo ___ ragione.»", ["abbia", "ha", "avesse avuto", "avrebbe"], 0, "Dopo verbi di opinione (credo, penso) si usa il congiuntivo: abbia."),
+  S("b1s12", "B1", "lavoro", "«Andare in pensione» significa…", ["smettere di lavorare per raggiunti limiti di età", "andare in albergo", "cambiare lavoro", "essere licenziato"], 0, "La pensione è il periodo (e l'assegno) dopo la fine della vita lavorativa."),
+  S("b1s13", "B1", "tempo", "Completa: «Ieri, mentre ___ , ha cominciato a piovere.»", ["passeggiavo", "ho passeggiato", "passeggerò", "passeggio"], 0, "Azione in corso nel passato (imperfetto) interrotta da un'altra (passato prossimo)."),
+  S("b1s14", "B1", "tempo", "«Piove a catinelle» significa che…", ["piove moltissimo", "piove poco", "sta per piovere", "ha smesso di piovere"], 0, "Le catinelle sono bacinelle: piove come se si rovesciassero bacinelle d'acqua."),
+  S("b1s15", "B1", "tempo", "Completa: «Studio italiano ___ due anni.» (e studio ancora)", ["da", "per", "fa", "tra"], 0, "«Da» + durata indica un'azione cominciata nel passato che continua ancora."),
+
+  // ───────────── B1 · aperte ─────────────
+  A("b1a01", "B1", "famiglia", "Com'è cambiata la famiglia rispetto ai tempi dei tuoi nonni?", "Confronto passato/presente: «Ai tempi dei miei nonni le famiglie erano più numerose; oggi invece…»"),
+  A("b1a02", "B1", "famiglia", "Racconta un ricordo d'infanzia con un parente.", "Imperfetto per lo sfondo, passato prossimo per i fatti: «Quando avevo otto anni, mio nonno mi ha insegnato a…»"),
+  A("b1a03", "B1", "casa", "Se potessi vivere ovunque, che casa sceglieresti?", "Periodo ipotetico: «Se potessi, vivrei in una casa in Toscana con un grande giardino…»"),
+  A("b1a04", "B1", "casa", "È meglio vivere in città o in campagna? Spiega.", "«Secondo me la città offre più servizi, però la campagna è più tranquilla. Da un lato… dall'altro…»"),
+  A("b1a05", "B1", "cibo", "Quali differenze vedi tra la cucina italiana e quella brasiliana?", "«In Italia la pasta è un primo piatto, mentre in Brasile si mangia spesso con riso e fagioli…»"),
+  A("b1a06", "B1", "cibo", "Racconta una cena indimenticabile.", "«La cena più bella che ricordo è stata… Eravamo in… e abbiamo mangiato…»"),
+  A("b1a07", "B1", "acquisti", "Hai comprato un prodotto difettoso: fai un reclamo al negozio.", "«Buongiorno, la settimana scorsa ho comprato questo… ma non funziona. Vorrei un rimborso o la sostituzione.»"),
+  A("b1a08", "B1", "acquisti", "Lo shopping online: vantaggi e svantaggi.", "«Il vantaggio principale è la comodità; lo svantaggio è che non si può toccare il prodotto…»"),
+  A("b1a09", "B1", "viaggi", "Racconta un problema che hai avuto in viaggio e come l'hai risolto.", "«Una volta mi hanno perso la valigia. Sono andato all'ufficio bagagli e…»"),
+  A("b1a10", "B1", "viaggi", "Consiglia una città del tuo paese a un turista italiano.", "«Ti consiglio di visitare… perché… Non perdere… e assaggia…»"),
+  A("b1a11", "B1", "lavoro", "Quali qualità servono per fare bene il tuo lavoro?", "«Per fare il mio lavoro bisogna essere precisi, avere pazienza e saper lavorare in squadra.»"),
+  A("b1a12", "B1", "lavoro", "Preferisci lavorare da casa o in ufficio? Perché?", "«Preferisco… perché… Però riconosco che…»"),
+  A("b1a13", "B1", "tempo", "Come passeresti una giornata libera perfetta?", "Condizionale: «Mi sveglierei tardi, farei colazione al bar, poi andrei…»"),
+  A("b1a14", "B1", "tempo", "Che cosa hai intenzione di fare nelle prossime vacanze?", "«Ho intenzione di… / Ho deciso di… / Mi piacerebbe…»"),
+  A("b1a15", "B1", "tempo", "Quale hobby vorresti imparare? Perché?", "«Vorrei imparare a suonare la chitarra perché mi è sempre piaciuta la musica.»"),
+
+  // ───────────── B2 · scelta ─────────────
+  S("b2s01", "B2", "famiglia", "Completa: «Benché ___ fratelli, non si parlano da anni.»", ["siano", "sono", "saranno", "erano"], 0, "«Benché» (concessiva) richiede il congiuntivo."),
+  S("b2s02", "B2", "famiglia", "«Essere la pecora nera» della famiglia significa…", ["essere quello diverso, criticato dagli altri", "essere il più amato", "essere il più giovane", "essere il capofamiglia"], 0, "La pecora nera è chi si distingue negativamente dal gruppo."),
+  S("b2s03", "B2", "casa", "Completa: «Se avessimo comprato quella casa, ora ___ un giardino.»", ["avremmo", "avremmo avuto", "avessimo", "abbiamo"], 0, "Periodo ipotetico misto: condizione nel passato, conseguenza nel presente → condizionale presente."),
+  S("b2s04", "B2", "casa", "Le «spese condominiali» riguardano…", ["i costi comuni dell'edificio", "la spesa al supermercato", "le tasse universitarie", "il trasloco"], 0, "Pulizia, ascensore, portiere: costi divisi tra i proprietari del condominio."),
+  S("b2s05", "B2", "cibo", "Completa: «Ci ha consigliato un vino ___ non avevamo mai sentito parlare.»", ["di cui", "che", "cui", "il quale"], 0, "Sentir parlare DI qualcosa → di cui (o «del quale»)."),
+  S("b2s06", "B2", "cibo", "«Avere le mani in pasta» significa…", ["essere coinvolto in un affare", "cucinare male", "essere stanco", "essere goloso"], 0, "Chi ha le mani in pasta partecipa direttamente a qualcosa (spesso con influenza)."),
+  S("b2s07", "B2", "acquisti", "Completa: «Se l'avessi saputo prima, non l'___ comprato.»", ["avrei", "avessi", "avrò", "ho"], 0, "Periodo ipotetico dell'irrealtà nel passato: se + congiuntivo trapassato → condizionale passato."),
+  S("b2s08", "B2", "acquisti", "«Costare un occhio della testa» significa…", ["costare moltissimo", "essere in saldo", "essere gratis", "costare il giusto"], 0, "Un occhio della testa = un prezzo altissimo."),
+  S("b2s09", "B2", "viaggi", "Completa: «Il treno era in ritardo, ___ abbiamo perso la coincidenza.»", ["sicché", "benché", "purché", "affinché"], 0, "«Sicché» introduce una conseguenza; le altre congiunzioni sono concessive, condizionali o finali."),
+  S("b2s10", "B2", "viaggi", "Volgi al passivo: «L'agenzia ha organizzato il viaggio.»", ["Il viaggio è stato organizzato dall'agenzia.", "Il viaggio ha organizzato l'agenzia.", "Il viaggio si è organizzato dall'agenzia.", "Il viaggio fu organizzando dall'agenzia."], 0, "Passivo: essere (stesso tempo) + participio passato + da + agente."),
+  S("b2s11", "B2", "lavoro", "Discorso indiretto. Il direttore: «Firmerò domani». → Il direttore ha detto che ___ il giorno dopo.", ["avrebbe firmato", "firmerà", "firmerebbe", "firmava"], 0, "Futuro nel passato: con la reggente al passato si usa il condizionale composto."),
+  S("b2s12", "B2", "lavoro", "«Fare le ore piccole» significa…", ["stare sveglio fino a tarda notte", "lavorare part-time", "arrivare molto presto", "fare pause brevi"], 0, "Le «ore piccole» sono quelle dopo mezzanotte (l'una, le due…)."),
+  S("b2s13", "B2", "tempo", "Completa: «Magari ___ bel tempo domenica!»", ["facesse", "fa", "farà", "faccia"], 0, "«Magari» per esprimere un desiderio vuole il congiuntivo imperfetto."),
+  S("b2s14", "B2", "tempo", "Completa: «Pur ___ stanco, è andato a correre.»", ["essendo", "essere", "stato", "sia"], 0, "«Pur» + gerundio ha valore concessivo (= anche se era stanco)."),
+  S("b2s15", "B2", "tempo", "«Prendere due piccioni con una fava» significa…", ["ottenere due risultati con una sola azione", "perdere tempo", "andare a caccia", "fare male due cose"], 0, "Equivale al portoghese «matar dois coelhos com uma cajadada só»."),
+
+  // ───────────── B2 · aperte ─────────────
+  A("b2a01", "B2", "famiglia", "È giusto che i figli adulti vivano ancora con i genitori? Argomenta.", "«Da un lato è comprensibile, visto che gli affitti sono alti; dall'altro credo che sia importante diventare autonomi…»"),
+  A("b2a02", "B2", "famiglia", "Come si conciliano oggi lavoro e famiglia?", "«Conciliare non è facile, a meno che l'azienda non offra flessibilità…» (connettivi: tuttavia, inoltre, purché)"),
+  A("b2a03", "B2", "casa", "Comprare casa o vivere in affitto: che cosa conviene e perché?", "«Comprare conviene a patto che si resti a lungo nella stessa città; l'affitto invece garantisce libertà…»"),
+  A("b2a04", "B2", "casa", "Gli affitti brevi per turisti rovinano i centri storici? Esprimi la tua opinione.", "«Ritengo che… Non si può negare che… D'altra parte…»"),
+  A("b2a05", "B2", "cibo", "Il fast food sta cambiando le abitudini alimentari: pro e contro.", "«È innegabile che sia comodo; ciononostante, a lungo andare…»"),
+  A("b2a06", "B2", "cibo", "Che cosa rappresenta il cibo nella cultura italiana, secondo te?", "«Per gli italiani il cibo non è soltanto nutrimento, bensì un momento di condivisione…»"),
+  A("b2a07", "B2", "acquisti", "Consumismo: compriamo troppo? Argomenta la tua posizione.", "«Sono convinto che… Basti pensare a… Di conseguenza…»"),
+  A("b2a08", "B2", "acquisti", "Convinci un amico a comprare usato invece che nuovo.", "«Se fossi in te, comprerei usato: risparmieresti e inquineresti meno…»"),
+  A("b2a09", "B2", "viaggi", "Il turismo di massa: problemi e possibili soluzioni.", "«Uno dei problemi principali è… Una soluzione potrebbe essere… purché…»"),
+  A("b2a10", "B2", "viaggi", "Come sarebbe stata la tua vita se fossi nato in un altro paese?", "Ipotetico nel passato: «Se fossi nato in Italia, avrei studiato… e forse oggi vivrei…»"),
+  A("b2a11", "B2", "lavoro", "L'intelligenza artificiale cambierà il tuo lavoro? In che modo?", "«È probabile che… Temo che… / Spero che…» (congiuntivo dopo verbi di opinione)"),
+  A("b2a12", "B2", "lavoro", "Racconta un errore professionale da cui hai imparato qualcosa.", "«Qualche anno fa ho commesso un errore… Da allora ho imparato a…»"),
+  A("b2a13", "B2", "tempo", "Cambiamento climatico: che cosa possiamo fare nella vita quotidiana?", "«Bisognerebbe che ognuno… Sarebbe opportuno… Inoltre…»"),
+  A("b2a14", "B2", "tempo", "Passiamo troppo tempo davanti agli schermi? Argomenta.", "«A mio avviso… Sebbene la tecnologia sia utile, …»"),
+  A("b2a15", "B2", "tempo", "Come immagini la tua vita tra dieci anni?", "Futuro anteriore: «Tra dieci anni avrò finito… e mi sarò trasferito…»"),
+];
