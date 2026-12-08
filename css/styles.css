@@ -211,3 +211,8 @@ button:disabled { cursor: default; }
 .big-q .say { width: 40px; height: 40px; }
 .full { font-family: var(--serif); font-size: 1.3rem; line-height: 1.45; margin: 2px 0 8px; }
 .full mark { background: #dff3e7; color: var(--verde-d); font-weight: 700; padding: 1px 5px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.big-q .q { font-size: 1.6rem; margin: 0; }
+.tr { font-size: .95rem; line-height: 1.4; color: #6b6458; font-style: italic; margin: -10px 0 16px; }
+.big-q .tr { margin: 10px 0 0; }
+.full + .tr, .spunti + .tr, .q-small + .tr { margin: -4px 0 10px; }
+.q-small + .tr { text-align: center; }

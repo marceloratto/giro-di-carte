@@ -1,4 +1,5 @@
 import { CARDS, LEVELS, POINTS, TOPICS } from "./cards.js";
+import { PT } from "./cards_pt.js";
 import { t, getLang, setLang } from "./i18n.js";
 import { multiplayerReady } from "./config.js";
 import * as net from "./net.js";
@@ -84,6 +85,9 @@ const speechText = (s) => String(s || "")
   .replace(/_{2,}/g, "…").replace(/[«»"“”]/g, "").replace(/^\s*(Completa|Volgi al passivo|Discorso indiretto)[^:]*:\s*/i, "")
   .replace(/\s+/g, " ").trim();
 
+// Tradução em português (só com a bandeira 🇧🇷)
+const tr = (c, key) => (getLang() === "pt" && PT[c.id] && PT[c.id][key] ? `<p class="tr">🇧🇷 ${esc(PT[c.id][key])}</p>` : "");
+
 // Frase completa e correta: pergunta + resposta certa (a resposta fica destacada)
 function fullParts(c) {
   const ans = c.options[c.answer];
@@ -107,7 +111,7 @@ function fullSentence(c) {
   const { pre, ans, post } = fullParts(c);
   const text = pre + ans + post;
   const speech = text.includes("→") ? text.split("→").pop() : text;
-  return `<p class="full">${esc(pre)}<mark>${esc(ans)}</mark>${esc(post)}${sayBtn(speech)}</p>`;
+  return `<p class="full">${esc(pre)}<mark>${esc(ans)}</mark>${esc(post)}${sayBtn(speech)}</p>${tr(c, "a")}`;
 }
 
 let speakingBtn = null;
@@ -182,9 +186,9 @@ function practiceFront(c) {
       if (ui.phase !== "front") cls += i === c.answer ? " right" : i === ui.chosen ? " wrong" : " dim";
       return `<button class="${cls}" data-popt="${i}" ${ui.phase !== "front" ? "disabled" : ""}>${esc(c.options[i])}</button>`;
     }).join("");
-    return `${cardMeta(c)}<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}${sayBtn(c.q)}</p><div class="opts">${opts}</div>`;
+    return `${cardMeta(c)}<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}${sayBtn(c.q)}</p>${tr(c, "q")}<div class="opts">${opts}</div>`;
   }
-  return `${cardMeta(c)}<p class="kind">💬 ${t("aperta")}</p><p class="q big-q">${esc(c.q)}${sayBtn(c.q)}</p><p class="hint">${t("answerAloud")}</p>
+  return `${cardMeta(c)}<p class="kind">💬 ${t("aperta")}</p><div class="big-q"><p class="q">${esc(c.q)}${sayBtn(c.q)}</p>${tr(c, "q")}</div><p class="hint">${t("answerAloud")}</p>
     <button class="btn primary flipbtn" data-action="practice-flip">${t("flip")}</button>`;
 }
 
@@ -196,7 +200,7 @@ function practiceBack(c) {
       ${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}
       <button class="btn primary" data-action="practice-next">${t("next")}</button>`;
   }
-  return `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><p class="label">${t("spunti")}</p><p class="spunti">${esc(c.spunti || "—")}${c.spunti ? sayBtn(c.spunti) : ""}</p>
+  return `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p>${tr(c, "q")}<p class="label">${t("spunti")}</p><p class="spunti">${esc(c.spunti || "—")}${c.spunti ? sayBtn(c.spunti) : ""}</p>${tr(c, "a")}
     <p class="label mid">${t("selfVote")}</p>
     <div class="votes"><button class="btn vote up" data-pvote="1">👍 ${t("good")}</button><button class="btn vote down" data-pvote="0">👎 ${t("bad")}</button></div>`;
 }
@@ -470,13 +474,13 @@ function roomCard(st) {
       else if (mine && mine.opt === i) cls += " picked";
       return `<button class="${cls}" data-opt="${i}" ${canAnswer ? "" : "disabled"}>${esc(c.options[i])}</button>`;
     }).join("");
-    front += `<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}${sayBtn(c.q)}</p>`;
+    front += `<p class="kind">${t("scelta")}</p><p class="q">${esc(c.q)}${sayBtn(c.q)}</p>${tr(c, "q")}`;
     if (r.everyone && r.phase === "question") front += `<div class="timer"><div class="timer-bar" data-deadline="${r.deadline}"></div></div>`;
     front += `<div class="opts">${opts}</div>`;
     if (r.everyone && mine && r.phase === "question") front += `<p class="hint ok-hint">✓ ${t("answered")} ${t("waiting")}</p>`;
   } else {
     banner = mySpeak ? `🎤 ${t("yourTurn")}` : `👂 ${t("listen")} <strong>${esc(speaker.name)}</strong>`;
-    front += `<p class="kind">💬 ${t("aperta")}</p><p class="q big-q">${esc(c.q)}${sayBtn(c.q)}</p>`;
+    front += `<p class="kind">💬 ${t("aperta")}</p><div class="big-q"><p class="q">${esc(c.q)}${sayBtn(c.q)}</p>${tr(c, "q")}</div>`;
     const othersVote = st.players.length > 1;
     const iVote = othersVote ? !mySpeak : true;
     if (r.phase === "question") {
@@ -484,7 +488,7 @@ function roomCard(st) {
         : `<p class="hint">${t("listen")} ${esc(speaker.name)}…</p>${sess.isHost ? `<button class="btn ghost-dark" data-act="spoken">${t("doneSpeaking")}</button>` : ""}`;
     } else if (r.phase === "vote") {
       if (iVote && r.votes[meId] === undefined) {
-        front += `${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>` : ""}
+        front += `${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>${tr(c, "a")}` : ""}
           <p class="label mid">${t("voteNow")}</p>
           <div class="votes"><button class="btn vote up" data-vote="1">👍 ${t("good")}</button><button class="btn vote down" data-vote="0">👎 ${t("bad")}</button></div>`;
       } else {
@@ -509,8 +513,8 @@ function roomCard(st) {
         : `${mySpeak ? "" : `<p class="who">${esc(speaker.name)}</p>`}${r.gained[r.speakerId] ? `<div class="verdict ok">✓ ${t("correct")}</div>` : `<div class="verdict ko">✗ ${t("wrong")}</div>`}`;
       back = `${head}<p class="label">${t("answerWas")}</p>${fullSentence(c)}${c.why ? `<p class="why">${esc(c.why)}</p>` : ""}`;
     } else {
-      back = `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p><div class="verdict ${r.approved ? "ok" : "ko"}">${r.approved ? `👍 ${t("approved")}` : `👎 ${t("rejected")}`}</div>
-        ${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>` : ""}`;
+      back = `<p class="q-small">${esc(c.q)}${sayBtn(c.q)}</p>${tr(c, "q")}<div class="verdict ${r.approved ? "ok" : "ko"}">${r.approved ? `👍 ${t("approved")}` : `👎 ${t("rejected")}`}</div>
+        ${c.spunti ? `<p class="label">${t("spunti")}</p><p class="spunti sm">${esc(c.spunti)}${sayBtn(c.spunti)}</p>${tr(c, "a")}` : ""}`;
     }
     back += gainedLines ? `<ul class="gains">${gainedLines}</ul>` : c.type === "scelta" && r.everyone ? `<p class="hint">${t("nobody")}</p>` : "";
     back += sess.isHost || mySpeak ? `<button class="btn primary" data-act="next">${st.roundNo >= st.totalRounds ? `🏁 ${t("final")}` : t("nextCard")}</button>` : `<p class="hint">⏳ ${t("waitNext")}</p>`;

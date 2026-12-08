@@ -1,7 +1,7 @@
-const CACHE = "gdc-v6";
+const CACHE = "gdc-v7";
 const ASSETS = [
   "./", "./index.html", "./css/styles.css",
-  "./js/app.js", "./js/cards.js", "./js/i18n.js", "./js/config.js", "./js/net.js", "./js/game.js",
+  "./js/app.js", "./js/cards.js", "./js/cards_pt.js", "./js/i18n.js", "./js/config.js", "./js/net.js", "./js/game.js",
   "./vendor/supabase.js", "./vendor/qrcode.js",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
 ];
